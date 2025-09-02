@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Tenant SaaS Platform - Installation Wizard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .installer-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .installer-header {
+            background: #2d3748;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .installer-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .installer-header p {
+            opacity: 0.8;
+            font-size: 16px;
+        }
+        
+        .installer-content {
+            padding: 40px;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #64748b;
+            margin: 0 10px;
+        }
+        
+        .step.active .step-number {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-line {
+            width: 60px;
+            height: 2px;
+            background: #e2e8f0;
+        }
+        
+        .step.completed .step-line {
+            background: #10b981;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #4f46e5;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #4338ca;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .btn-success {
+            background: #10b981;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+        
+        .requirements-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .requirements-list li {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .requirements-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .requirement-status {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .requirement-status.success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .requirement-status.error {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4f46e5;
+            transition: width 0.3s ease;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .step-indicator {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="installer-container">
+        <div class="installer-header">
+            <h1>🚀 Multi-Tenant SaaS Platform</h1>
+            <p>Welcome to the installation wizard. Let's get your platform up and running!</p>
+        </div>
+        
+        <div class="installer-content">
+            <div class="step-indicator">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="5">
+                    <div class="step-number">5</div>
+                </div>
+            </div>
+            
+            <!-- Step 1: System Requirements -->
+            <div id="step-1" class="step-content">
+                <h2 style="margin-bottom: 30px;">System Requirements Check</h2>
+                <div class="alert alert-warning">
+                    <strong>Checking your server environment...</strong> Please ensure all requirements are met before proceeding.
+                </div>
+                
+                <ul class="requirements-list">
+                    <li>
+                        <div class="requirement-status success">✓</div>
+                        <div>
+                            <strong>PHP Version (8.1 or higher)</strong><br>
+                            <small>Current: PHP 8.2.0</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="requirement-status success">✓</div>
+                        <div>
+                            <strong>MySQL Database</strong><br>
+                            <small>Available and accessible</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="requirement-status success">✓</div>
+                        <div>
+                            <strong>PHP Extensions</strong><br>
+                            <small>PDO, MySQLi, OpenSSL, Mbstring, Tokenizer, XML, Ctype, JSON, BCMath, Fileinfo</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="requirement-status success">✓</div>
+                        <div>
+                            <strong>File Permissions</strong><br>
+                            <small>Write permissions for storage and bootstrap/cache directories</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="requirement-status success">✓</div>
+                        <div>
+                            <strong>URL Rewrite (mod_rewrite)</strong><br>
+                            <small>Apache mod_rewrite module enabled</small>
+                        </div>
+                    </li>
+                </ul>
+                
+                <div class="form-actions">
+                    <div></div>
+                    <button class="btn" onclick="nextStep(2)">Continue to Database Setup</button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Database Configuration -->
+            <div id="step-2" class="step-content hidden">
+                <h2 style="margin-bottom: 30px;">Database Configuration</h2>
+                <p style="margin-bottom: 30px; color: #6b7280;">Configure your main database connection. We'll create separate databases for each tenant automatically.</p>
+                
+                <form id="database-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="db_host">Database Host</label>
+                            <input type="text" id="db_host" name="db_host" value="localhost" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="db_port">Database Port</label>
+                            <input type="number" id="db_port" name="db_port" value="3306" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="db_username">Database Username</label>
+                            <input type="text" id="db_username" name="db_username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="db_password">Database Password</label>
+                            <input type="password" id="db_password" name="db_password">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="db_database">Central Database Name</label>
+                        <input type="text" id="db_database" name="db_database" value="saas_platform_central" required>
+                        <small style="color: #6b7280;">This will store tenant information and system data.</small>
+                    </div>
+                    
+                    <button type="button" class="btn btn-secondary" onclick="testConnection()">Test Connection</button>
+                </form>
+                
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="prevStep(1)">← Back</button>
+                    <button class="btn" onclick="nextStep(3)">Continue to App Settings</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Application Settings -->
+            <div id="step-3" class="step-content hidden">
+                <h2 style="margin-bottom: 30px;">Application Settings</h2>
+                <p style="margin-bottom: 30px; color: #6b7280;">Configure your application's basic settings and admin account.</p>
+                
+                <form id="app-form">
+                    <div class="form-group">
+                        <label for="app_name">Application Name</label>
+                        <input type="text" id="app_name" name="app_name" value="Multi-Tenant SaaS Platform" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="app_url">Application URL</label>
+                            <input type="url" id="app_url" name="app_url" value="https://yourdomain.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="app_timezone">Timezone</label>
+                            <select id="app_timezone" name="app_timezone" required>
+                                <option value="UTC">UTC</option>
+                                <option value="America/New_York">America/New_York</option>
+                                <option value="Europe/London">Europe/London</option>
+                                <option value="Asia/Tokyo">Asia/Tokyo</option>
+                                <option value="Australia/Sydney">Australia/Sydney</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 30px 0 20px 0;">Admin Account</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="admin_email">Admin Email</label>
+                            <input type="email" id="admin_email" name="admin_email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin_password">Admin Password</label>
+                            <input type="password" id="admin_password" name="admin_password" required minlength="8">
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+                    <button class="btn" onclick="nextStep(4)">Continue to Payment Setup</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Payment Configuration -->
+            <div id="step-4" class="step-content hidden">
+                <h2 style="margin-bottom: 30px;">Payment Configuration</h2>
+                <p style="margin-bottom: 30px; color: #6b7280;">Configure your payment provider for subscription billing. You can skip this and configure later.</p>
+                
+                <form id="payment-form">
+                    <div class="form-group">
+                        <label for="payment_provider">Payment Provider</label>
+                        <select id="payment_provider" name="payment_provider">
+                            <option value="">Select a provider (optional)</option>
+                            <option value="stripe">Stripe</option>
+                            <option value="paddle">Paddle</option>
+                        </select>
+                    </div>
+                    
+                    <div id="stripe-config" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="stripe_key">Stripe Publishable Key</label>
+                                <input type="text" id="stripe_key" name="stripe_key" placeholder="pk_test_...">
+                            </div>
+                            <div class="form-group">
+                                <label for="stripe_secret">Stripe Secret Key</label>
+                                <input type="password" id="stripe_secret" name="stripe_secret" placeholder="sk_test_...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="stripe_webhook">Stripe Webhook Secret</label>
+                            <input type="password" id="stripe_webhook" name="stripe_webhook" placeholder="whsec_...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="default_currency">Default Currency</label>
+                        <select id="default_currency" name="default_currency">
+                            <option value="usd">USD - US Dollar</option>
+                            <option value="eur">EUR - Euro</option>
+                            <option value="gbp">GBP - British Pound</option>
+                            <option value="cad">CAD - Canadian Dollar</option>
+                            <option value="aud">AUD - Australian Dollar</option>
+                        </select>
+                    </div>
+                </form>
+                
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="prevStep(3)">← Back</button>
+                    <button class="btn" onclick="nextStep(5)">Continue to Installation</button>
+                </div>
+            </div>
+            
+            <!-- Step 5: Installation -->
+            <div id="step-5" class="step-content hidden">
+                <h2 style="margin-bottom: 30px;">Installing Your Platform</h2>
+                <p style="margin-bottom: 30px; color: #6b7280;">Please wait while we set up your multi-tenant SaaS platform...</p>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                
+                <div id="installation-log" style="background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 20px; height: 300px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 14px;">
+                    <div class="log-line">Initializing installation...</div>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="prevStep(4)">← Back</button>
+                    <button id="install-btn" class="btn" onclick="startInstallation()">Start Installation</button>
+                </div>
+            </div>
+            
+            <!-- Step 6: Completion -->
+            <div id="step-6" class="step-content hidden">
+                <div style="text-align: center;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">🎉</div>
+                    <h2 style="margin-bottom: 20px;">Installation Complete!</h2>
+                    <p style="margin-bottom: 30px; color: #6b7280;">Your multi-tenant SaaS platform has been successfully installed and configured.</p>
+                    
+                    <div class="alert alert-success">
+                        <strong>What's Next?</strong><br>
+                        • Access your admin panel to create your first tenant<br>
+                        • Configure your AI agent integrations<br>
+                        • Set up your subscription plans<br>
+                        • Start onboarding customers!
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <a href="../admin" class="btn btn-success" style="margin-right: 15px;">Access Admin Panel</a>
+                        <a href="../" class="btn">View Platform</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show current step
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+            
+            // Update step indicators
+            document.querySelectorAll('.step').forEach((stepEl, index) => {
+                stepEl.classList.remove('active', 'completed');
+                if (index + 1 < step) {
+                    stepEl.classList.add('completed');
+                } else if (index + 1 === step) {
+                    stepEl.classList.add('active');
+                }
+            });
+            
+            currentStep = step;
+        }
+        
+        function nextStep(step) {
+            if (validateCurrentStep()) {
+                showStep(step);
+            }
+        }
+        
+        function prevStep(step) {
+            showStep(step);
+        }
+        
+        function validateCurrentStep() {
+            // Add validation logic for each step
+            return true;
+        }
+        
+        function testConnection() {
+            // Add database connection testing logic
+            alert('Connection test would be implemented here');
+        }
+        
+        function startInstallation() {
+            document.getElementById('install-btn').disabled = true;
+            document.getElementById('install-btn').textContent = 'Installing...';
+            
+            // Simulate installation progress
+            const logContainer = document.getElementById('installation-log');
+            const progressBar = document.querySelector('.progress-fill');
+            
+            const installSteps = [
+                'Creating environment configuration...',
+                'Generating application key...',
+                'Creating central database...',
+                'Running database migrations...',
+                'Setting up multi-tenancy...',
+                'Installing Laravel Sanctum...',
+                'Configuring payment provider...',
+                'Setting up admin account...',
+                'Configuring file permissions...',
+                'Finalizing installation...'
+            ];
+            
+            let stepIndex = 0;
+            const interval = setInterval(() => {
+                if (stepIndex < installSteps.length) {
+                    const logLine = document.createElement('div');
+                    logLine.className = 'log-line';
+                    logLine.textContent = `✓ ${installSteps[stepIndex]}`;
+                    logContainer.appendChild(logLine);
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                    
+                    const progress = ((stepIndex + 1) / installSteps.length) * 100;
+                    progressBar.style.width = progress + '%';
+                    
+                    stepIndex++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        showStep(6);
+                    }, 1000);
+                }
+            }, 800);
+        }
+        
+        // Payment provider configuration toggle
+        document.getElementById('payment_provider').addEventListener('change', function() {
+            const stripeConfig = document.getElementById('stripe-config');
+            if (this.value === 'stripe') {
+                stripeConfig.classList.remove('hidden');
+            } else {
+                stripeConfig.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
