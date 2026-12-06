@@ -1,0 +1,59 @@
+name: Build & Create ZIP for cPanel
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:  # Manual trigger bhi
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, iconv, mysql, pdo, zip
+          coverage: none
+      
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install Composer Dependencies
+        run: composer install --optimize-autoloader --no-dev --no-interaction
+      
+      - name: Install NPM Dependencies
+        run: npm install
+      
+      - name: Build Frontend Assets
+        run: npm run build
+      
+      - name: Copy .env.example to .env
+        run: cp .env.example .env
+      
+      - name: Generate App Key
+        run: php artisan key:generate
+      
+      - name: Create ZIP for cPanel
+        run: |
+          # Exclude unnecessary files
+          zip -r ai-saas-platform-cpanel.zip . \
+            -x ".git/*" \
+            -x "node_modules/*" \
+            -x "tests/*" \
+            -x ".github/*" \
+            -x "README.md" \
+            -x "LICENSE"
+      
+      - name: Upload ZIP as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-saas-platform-cpanel
+          path: ai-saas-platform-cpanel.zip
+          retention-days: 30
