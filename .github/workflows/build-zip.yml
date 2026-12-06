@@ -17,7 +17,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, mysql, pdo, zip
+          extensions: mbstring, xml, ctype, iconv, mysql, pdo, zip, bcmath, tokenizer
           coverage: none
       
       - name: Setup Node.js 18
@@ -25,16 +25,12 @@ jobs:
         with:
           node-version: '18'
       
-      # ✅ یہ نیا step شامل کریں - Laravel 10 کو 11 پر اپ ڈیٹ کرتا ہے
-      - name: Fix Laravel Version Mismatch
+      # ✅ یہ نیا اور بہترین طریقہ ہے - Composer کو خود ٹھیک کرنے دیں
+      - name: Fix Laravel 11 Dependencies
         run: |
-          sed -i 's/"laravel\/framework": "^10.10"/"laravel\/framework": "^11.0"/g' composer.json
-          sed -i 's/"laravel\/telescope": "^4.14"/"laravel\/telescope": "^5.0"/g' composer.json
-          sed -i 's/"laravel\/cashier": "^14.0"/"laravel\/cashier": "^15.0"/g' composer.json
-          sed -i 's/"laravel\/sanctum": "^3.3"/"laravel\/sanctum": "^4.0"/g' composer.json
-          sed -i 's/"laravel\/tinker": "^2.8"/"laravel\/tinker": "^2.9"/g' composer.json
+          composer require laravel/framework:^11.0 laravel/sanctum:^4.0 laravel/cashier:^15.0 laravel/telescope:^5.0 laravel/tinker:^2.9 --no-interaction --no-security-blocking --update-with-all-dependencies
       
-      - name: Install Composer Dependencies
+      - name: Install All Dependencies
         run: composer install --optimize-autoloader --no-dev --no-interaction --no-security-blocking
       
       - name: Install NPM Dependencies
@@ -57,7 +53,7 @@ jobs:
             -x "tests/*" \
             -x ".github/*" \
             -x "README.md" \
-            -x "LICENSE"
+            -x "LICENSE" \
       
       - name: Upload ZIP as Artifact
         uses: actions/upload-artifact@v4
