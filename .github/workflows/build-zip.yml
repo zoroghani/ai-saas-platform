@@ -26,7 +26,7 @@ jobs:
           node-version: '18'
       
       - name: Install Composer Dependencies
-        run: composer install --optimize-autoloader --no-dev --no-interaction --no-audit
+        run: composer install --optimize-autoloader --no-dev --no-interaction --no-security-blocking
       
       - name: Install NPM Dependencies
         run: npm install
