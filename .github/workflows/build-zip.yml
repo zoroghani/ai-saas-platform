@@ -25,6 +25,15 @@ jobs:
         with:
           node-version: '18'
       
+      # ✅ یہ نیا step شامل کریں - Laravel 10 کو 11 پر اپ ڈیٹ کرتا ہے
+      - name: Fix Laravel Version Mismatch
+        run: |
+          sed -i 's/"laravel\/framework": "^10.10"/"laravel\/framework": "^11.0"/g' composer.json
+          sed -i 's/"laravel\/telescope": "^4.14"/"laravel\/telescope": "^5.0"/g' composer.json
+          sed -i 's/"laravel\/cashier": "^14.0"/"laravel\/cashier": "^15.0"/g' composer.json
+          sed -i 's/"laravel\/sanctum": "^3.3"/"laravel\/sanctum": "^4.0"/g' composer.json
+          sed -i 's/"laravel\/tinker": "^2.8"/"laravel\/tinker": "^2.9"/g' composer.json
+      
       - name: Install Composer Dependencies
         run: composer install --optimize-autoloader --no-dev --no-interaction --no-security-blocking
       
